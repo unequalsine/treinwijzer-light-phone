@@ -53,7 +53,7 @@ Treinwijzer lives in [`tool/`](tool/). The SDK and build tools come from [lightp
 
 ## Tool Library releases
 
-Treinwijzer 1.0.2 (build 3) uses Light SDK 0.2.15. Its package ID is `nl.treinwijzer.lightphone`.
+Treinwijzer 1.0.3 (build 4) uses Light SDK 0.2.15. Its package ID is `nl.treinwijzer.lightphone`. Service badges display NS passenger line labels when supplied by the backend, with train-category labels as a fallback. Individual train numbers remain separate for journey tracking.
 
 To submit a release, publish its Git commit or tag, then open [Light’s Dashboard](https://dashboard.thelightphone.com/) → Settings → Account → Developer Account → Manage Custom Tools → Treinwijzer → Submit build. Enter the public Git ref and changelog. Light builds and signs the tool from that source. Each submission needs a higher `versionCode` than the last Dashboard version; see [Light’s submission instructions](https://github.com/lightphone/light-sdk/blob/v0.2.15/README.md#submitting-your-tool).
 

@@ -1,8 +1,8 @@
 [tool]
 id = "nl.treinwijzer.lightphone"
 label = "Treinwijzer"
-versionCode = 3
-versionName = "1.0.2"
+versionCode = 4
+versionName = "1.0.3"
 permissions = ["android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.ACCESS_FINE_LOCATION"]
 capabilities = []
 orientation = "portrait"

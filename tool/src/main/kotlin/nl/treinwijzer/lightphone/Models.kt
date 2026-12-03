@@ -92,6 +92,7 @@ data class TripLeg(
     val supplements: List<JourneySupplement> = emptyList(),
     val transferMinutesAfterLeg: Int? = null,
     val arrivalExitSide: String? = null,
+    val lineLabel: String? = null,
 )
 
 @Serializable
@@ -143,6 +144,7 @@ data class Departure(
     val crowding: String? = null,
     val trainLength: String? = null,
     val messages: List<String> = emptyList(),
+    val lineLabel: String? = null,
 )
 
 @Serializable

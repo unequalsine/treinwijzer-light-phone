@@ -26,6 +26,57 @@ class ContractAndLogicTest {
         assertEquals("journey-contract-1", trip.id)
         assertEquals("7", trip.legs.single().actualDeparturePlatform)
         assertEquals(920, trip.price?.amountEuroCents)
+        assertNull(trip.legs.single().lineLabel)
+        assertEquals("Intercity", trip.legs.single().displayServiceLabel)
+    }
+
+    @Test
+    fun decodesPublicLineLabelsWithoutReplacingTrainCategoryOrRunNumber() {
+        listOf("IC28", "S78", "ICD7", "IC145").forEach { label ->
+            val trip = json.decodeFromString<TripOption>(
+                fixture("trip-contract.json")
+                    .replace("2026-07-29", "2026-12-13")
+                    .replace("\"trainNumber\": \"3056\"", "\"trainNumber\": \"3056\", \"lineLabel\": \"$label\""),
+            )
+            val leg = trip.legs.single()
+            assertEquals(label, leg.lineLabel)
+            assertEquals(label, leg.displayServiceLabel)
+            assertEquals(listOf(label), journeyServiceLabels(trip))
+            assertEquals("Intercity", leg.trainType)
+            assertEquals("3056", leg.trainNumber)
+
+            val departure = json.decodeFromString<Departure>(
+                """{
+                    "id": "departure-3056", "direction": "Den Helder",
+                    "trainType": "IC", "trainNumber": "3056", "lineLabel": "$label",
+                    "plannedDateTime": "2026-12-13T12:00:00Z", "actualDateTime": "2026-12-13T12:00:00Z",
+                    "delayMinutes": 0, "cancelled": false
+                }""",
+            )
+            assertEquals(label, departure.lineLabel)
+            assertEquals(label, departure.displayServiceLabel)
+            assertEquals("IC", departure.trainType)
+            assertEquals("3056", departure.trainNumber)
+        }
+    }
+
+    @Test
+    fun serviceLabelsFallBackForOlderOrBlankBackendResponses() {
+        val leg = json.decodeFromString<TripOption>(fixture("trip-contract.json")).legs.single()
+        val departure = json.decodeFromString<Departure>(
+            """{
+                "id": "legacy-departure", "direction": "Den Helder", "trainType": " SPR ",
+                "plannedDateTime": "2026-12-12T12:00:00Z", "actualDateTime": "2026-12-12T12:00:00Z",
+                "delayMinutes": 0, "cancelled": false
+            }""",
+        )
+        assertNull(departure.lineLabel)
+        listOf(null, "", " \t ").forEach { label ->
+            assertEquals("Intercity", leg.copy(lineLabel = label).displayServiceLabel)
+            assertEquals("SPR", departure.copy(lineLabel = label).displayServiceLabel)
+        }
+        assertEquals("IC28", leg.copy(lineLabel = " IC28 ").displayServiceLabel)
+        assertEquals("S78", departure.copy(lineLabel = " S78 ").displayServiceLabel)
     }
 
     @Test
@@ -151,7 +202,7 @@ class ContractAndLogicTest {
                 recentStations = listOf(station),
                 plannerPreferences = PlannerPreferences(PlannerTimeMode.ARRIVAL, "2026-08-01T12:30:00Z"),
                 notificationPreferences = JourneyNotificationPreferences(guidanceEnabled = true, alertsEnabled = false),
-                activeJourney = trip,
+                activeJourney = trip.copy(legs = trip.legs.map { it.copy(lineLabel = "IC28") }),
                 language = Language.ENGLISH,
                 registeredPushEndpoint = "https://push.example.test/push/token",
             )
@@ -232,6 +283,22 @@ class ContractAndLogicTest {
         )
 
         assertEquals(listOf("IC", "SPR", "IC"), journeyServiceLabels(services))
+    }
+
+    @Test
+    fun journeyServiceSequenceKeepsPublicLabelsAndLegacyFallbackInLegOrder() {
+        val trip = json.decodeFromString<TripOption>(fixture("trip-contract.json"))
+        val leg = trip.legs.single()
+        val services = trip.copy(
+            legs = listOf(
+                leg.copy(trainType = "IC", lineLabel = "IC28", trainNumber = "2832"),
+                leg.copy(trainType = "SPR", lineLabel = "S78", trainNumber = "7834"),
+                leg.copy(trainType = "ICD", lineLabel = null, trainNumber = "9236"),
+                leg.copy(trainType = "IC", lineLabel = " ", trainNumber = "3056"),
+            ),
+        )
+
+        assertEquals(listOf("IC28", "S78", "ICD", "IC"), journeyServiceLabels(services))
     }
 
     @Test

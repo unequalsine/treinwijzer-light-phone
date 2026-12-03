@@ -1197,7 +1197,7 @@ private fun TimelineRide(leg: TripLeg, copy: Copy, isPast: Boolean = false) {
 
 @Composable
 private fun TimelineServicePanel(leg: TripLeg, copy: Copy) {
-    val service = leg.trainType.trim()
+    val service = leg.displayServiceLabel
     val destination = leg.serviceDestinationName?.takeIf(String::isNotBlank)
     if (service.isBlank() && destination == null && !leg.cancelled) return
     val cancelled = leg.cancelled
@@ -1773,7 +1773,7 @@ private fun CompactServiceBadge(service: String) {
 
 @Composable
 private fun DepartureHero(departure: Departure, copy: Copy) {
-    val service = departure.trainType.trim()
+    val service = departure.displayServiceLabel
     Column(
         Modifier
             .fillMaxWidth()
@@ -2233,7 +2233,7 @@ private fun DepartureCard(departure: Departure, copy: Copy, onClick: () -> Unit)
         }
         DepartureChangeBanner(departure, copy)
         TrainPlatformBadges(
-            trainType = departure.trainType,
+            service = departure.displayServiceLabel,
             plannedPlatform = departure.plannedTrack,
             actualPlatform = departure.actualTrack,
         )
@@ -2284,13 +2284,13 @@ private fun DepartureHeadline(
 }
 
 @Composable
-private fun TrainPlatformBadges(trainType: String, plannedPlatform: String?, actualPlatform: String?) {
+private fun TrainPlatformBadges(service: String, plannedPlatform: String?, actualPlatform: String?) {
     Row(
         modifier = Modifier.padding(top = 0.45f.gridUnitsAsDp()),
         horizontalArrangement = Arrangement.spacedBy(0.35f.gridUnitsAsDp()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        trainType.trim().takeIf(String::isNotBlank)?.let { TrainServiceBadge(it) }
+        service.takeIf(String::isNotBlank)?.let { TrainServiceBadge(it) }
         displayedPlatform(plannedPlatform, actualPlatform)?.let { displayed ->
             if (platformChanged(plannedPlatform, actualPlatform)) {
                 LightText(
@@ -2474,7 +2474,7 @@ internal fun departureStopDelayMinutes(stop: DepartureStop): Int {
 private fun price(value: JourneyPrice): String = String.format(Locale.UK, "€ %.2f", value.amountEuroCents / 100.0)
 private fun journeyTitle(journey: TripOption): String = "${journey.legs.firstOrNull()?.origin?.name.orEmpty()} → ${journey.legs.lastOrNull()?.destination?.name.orEmpty()}"
 internal fun journeyServiceLabels(trip: TripOption): List<String> =
-    trip.legs.mapNotNull { leg -> leg.trainType.trim().takeIf(String::isNotBlank) }
+    trip.legs.mapNotNull { leg -> leg.displayServiceLabel.takeIf(String::isNotBlank) }
 private fun tripSummary(trip: TripOption, copy: Copy): String {
     val transferText = "${trip.transfers} ${if (trip.transfers == 1) copy.transfer else copy.transfers}"
     return "${formatJourneyDuration(trip.durationMinutes)} · $transferText"
