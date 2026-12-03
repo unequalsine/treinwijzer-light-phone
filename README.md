@@ -51,6 +51,12 @@ Use `./scripts/install-tool.sh --minified` to test with code and resource shrink
 
 Treinwijzer lives in [`tool/`](tool/). The SDK and build tools come from [lightphone/light-sdk](https://github.com/lightphone/light-sdk). See the [SDK documentation](docs/README.md) and [notification details](docs/notifications.md).
 
+## Tool Library releases
+
+Treinwijzer 1.0.2 (build 3) uses Light SDK 0.2.15. Its package ID is `nl.treinwijzer.lightphone`.
+
+To submit a release, publish its Git commit or tag, then open [Light’s Dashboard](https://dashboard.thelightphone.com/) → Settings → Account → Developer Account → Manage Custom Tools → Treinwijzer → Submit build. Enter the public Git ref and changelog. Light builds and signs the tool from that source. Each submission needs a higher `versionCode` than the last Dashboard version; see [Light’s submission instructions](https://github.com/lightphone/light-sdk/blob/v0.2.15/README.md#submitting-your-tool).
+
 ## Contributing
 
 Bug reports, translations and improvements are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for build checks and contribution guidelines.
